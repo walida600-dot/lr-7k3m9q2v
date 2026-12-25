@@ -10,7 +10,6 @@
 <meta name="apple-mobile-web-app-title" content="السجلات القانونية">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="apple-mobile-web-app-capable" content="mobile-web-app-capable">
 <meta name="mobile-web-app-capable" content="yes">
 <title>الإدارة القانونية — السجلات الإلكترونية</title>
 <style>
@@ -539,6 +538,7 @@ body.dash-collapsed #dash{display:none}
 }
 /* ===== 1.21.7: تخطيط الموبايل ===== */
 .mbar{display:none}
+.jump-list{display:none}
 @media (max-width:760px){
   body{font-size:15px}
   .app{padding:10px 10px 84px}
@@ -575,6 +575,13 @@ body.dash-collapsed #dash{display:none}
     gap:8px;justify-content:space-between}
   .mbar .btn{flex:1 1 0;justify-content:center;background:#1d6480;border-color:#1d6480;color:#fff;font-size:12.5px;padding:10px 6px}
   .mbar .btn.ghost{background:#24404f;border-color:#24404f}
+  /* 1.21.9: زر النزول للسجل — ظاهر على الموبايل بس، فوق الشريط السفلي */
+  .jump-list{display:inline-flex;align-items:center;gap:6px;position:fixed;inset-inline-end:12px;
+    bottom:calc(76px + env(safe-area-inset-bottom));z-index:66;height:40px;padding:0 12px;
+    border-radius:20px;border:1px solid #b9d0dc;background:#fff;color:var(--brand);font-size:12.5px;
+    font-weight:600;box-shadow:0 6px 18px rgba(10,25,35,.18);cursor:pointer}
+  .jump-list svg{flex:0 0 auto}
+  body.filters-open .jump-list{display:none}
   .overlay{padding:0}
   .modal{max-width:100%;border-radius:14px 14px 0 0;margin-top:auto;max-height:94vh}
   .modal-body{padding:14px}
@@ -839,6 +846,10 @@ body.dash-collapsed #dash{display:none}
   </section>
 </main>
 
+<button class="jump-list" id="jumpList" type="button" aria-label="النزول إلى السجل" title="النزول إلى السجل" hidden>
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"></path><path d="M6 13l6 6 6-6"></path></svg>
+  <span>السجل</span>
+</button>
 <div class="mbar" id="mBar">
   <button class="btn" type="button" id="mAdd">+ موضوع</button>
   <button class="btn ghost" type="button" id="mFilters">الفلاتر</button>
@@ -1538,7 +1549,7 @@ body.dash-collapsed #dash{display:none}
    ============================================================ */
 
 var STORE_KEY = 'legalAffairsRegistry.v2';
-var APP_VERSION = '1.21.8';
+var APP_VERSION = '1.21.9';
 var HEADERS = ['رقم الحصر','تاريخ الإحالة','الجهة الوارد منها الخطاب','الموضوع','نوع العمل','رقم العمل','اسم العضو','رقم الملف','رقم الحافظة','ملاحظات'];
 var CANON_TYPES = ['تحقيق','اعمال اخرى','قضايا','قضايا (طعون)','قضايا (جنوب سيناء)','تظلم','فتوى','عقود'];
 var TYPE_FIX = { 'فتوي':'فتوى' };
@@ -4824,7 +4835,36 @@ document.getElementById('cardsWrap').addEventListener('click', function(e){
 });
 document.getElementById('mAdd').addEventListener('click', function(){ openForm(null); });
 document.getElementById('mFilters').addEventListener('click', function(){ document.body.classList.toggle('filters-open'); });
-document.getElementById('mFiltersDone').addEventListener('click', function(){ document.body.classList.remove('filters-open'); });
+function scrollToList(){
+  /* على الموبايل نروح لأول كارت في السجل نفسه، مش لأول صندوق فيه تنبيه فوقه */
+  var first = document.querySelector('#cardsWrap .card-rec');
+  var tp = (first && first.getBoundingClientRect().height) ? first : document.querySelector('.table-panel');
+  if (!tp) return;
+  var y = tp.getBoundingClientRect().top + (window.pageYOffset || 0) - 6;
+  if (y < 0) y = 0;
+  var red = window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+  try { window.scrollTo({ top: y, behavior: red ? 'auto' : 'smooth' }); }
+  catch(e){ window.scrollTo(0, y); }
+}
+function updateJumpBtn(){
+  var b = document.getElementById('jumpList');
+  if (!b) return;
+  if (innerWidth > 760){ b.hidden = true; return; }
+  var tp = document.querySelector('.table-panel');
+  if (!tp){ b.hidden = true; return; }
+  b.hidden = tp.getBoundingClientRect().top < innerHeight - 160;
+}
+function closeFiltersAndGo(){
+  document.body.classList.remove('filters-open');
+  if (innerWidth > 760) return;            /* الديسكتوب زي ما هو */
+  setTimeout(function(){ scrollToList(); updateJumpBtn(); }, 70);
+}
+document.getElementById('mFiltersDone').addEventListener('click', closeFiltersAndGo);
+document.getElementById('jumpList').addEventListener('click', function(){ scrollToList(); });
+window.addEventListener('scroll', updateJumpBtn, { passive: true });
+window.addEventListener('resize', updateJumpBtn);
+setTimeout(updateJumpBtn, 400);
+setTimeout(updateJumpBtn, 1600);
 document.getElementById('mExport').addEventListener('click', function(){
   if (!can('backup')){ toast('مالكش صلاحية النسخ الاحتياطي.'); return; }
   exportBackup();
@@ -4834,7 +4874,7 @@ document.getElementById('mImport').addEventListener('click', function(){
   document.getElementById('fileJson').click();
 });
 document.querySelector('.tb-row-2').addEventListener('click', function(e){
-  if (e.target.id === 'btnReset') document.body.classList.remove('filters-open');
+  if (e.target.id === 'btnReset') closeFiltersAndGo();
 });
 $('#btnQuality').addEventListener('click', openQuality);
 $('#btnCmClose').addEventListener('click', function(){ $('#cmOverlay').hidden = true; });
@@ -6114,7 +6154,7 @@ function applyDashState(){
   if (document.body){
     document.body.classList.toggle('dash-collapsed', !open);
     document.body.classList.toggle('dash-open', open);
-    setTimeout(sizeDash, 30);
+    setTimeout(function(){ sizeDash(); updateJumpBtn(); }, 30);
   }
   var b = document.getElementById('btnDash');
   if (b){
