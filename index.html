@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#14232e">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -11,7 +12,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
-<title>الإدارة القانونية — السجلات الإلكترونية</title>
+<title>السجلات</title>
 <style>
 :root{
   --bg:#f1f4f6; --panel:#ffffff; --ink:#14232e; --ink2:#3d5160; --muted:#6d7f8c;
@@ -3800,7 +3801,7 @@ function applySettings(){
   if (bn) bn.textContent = db.settings.branch || DEFAULT_SETTINGS.branch;
   var an = document.getElementById('authorityName');
   if (an) an.textContent = db.settings.authority || DEFAULT_SETTINGS.authority;
-  document.title = dept;
+  document.title = 'السجلات';   /* النسخة المنشورة: عنوان محايد */
   var slot = document.getElementById('logoSlot');
   if (slot) slot.innerHTML = db.settings.logo ? ('<img src="' + db.settings.logo + '" alt="شعار">') : '<div class="seal" aria-hidden="true">ق</div>';
   var bgLayer = document.getElementById('headerBgLayer');
