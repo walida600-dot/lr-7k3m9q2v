@@ -551,6 +551,9 @@ body.dash-collapsed #dash{display:none}
   .kpis{grid-template-columns:1fr 1fr;gap:8px}
   .charts{grid-template-columns:1fr}
   .chart-body,.chart-card.wide .chart-body{height:150px}
+  /* 1.21.8: كارت الأعضاء يبان كامل على الموبايل بدل سكرول جوه كارت 150px */
+  #chartMembers{height:auto;min-height:150px}
+  #chartMembers > .mbars{overflow:visible}
   .toolbar{padding:10px}
   .tb-row-1{flex-wrap:wrap}
   .tb-row-2{display:none;position:fixed;inset:auto 0 0 0;z-index:70;background:#fff;border-top:1px solid var(--line);
@@ -1535,7 +1538,7 @@ body.dash-collapsed #dash{display:none}
    ============================================================ */
 
 var STORE_KEY = 'legalAffairsRegistry.v2';
-var APP_VERSION = '1.21.7';
+var APP_VERSION = '1.21.8';
 var HEADERS = ['رقم الحصر','تاريخ الإحالة','الجهة الوارد منها الخطاب','الموضوع','نوع العمل','رقم العمل','اسم العضو','رقم الملف','رقم الحافظة','ملاحظات'];
 var CANON_TYPES = ['تحقيق','اعمال اخرى','قضايا','قضايا (طعون)','قضايا (جنوب سيناء)','تظلم','فتوى','عقود'];
 var TYPE_FIX = { 'فتوي':'فتوى' };
@@ -2445,7 +2448,7 @@ function memberBars(list){
   var out = '<div class="mbars">';
   list.forEach(function(m){
     var pct = Math.max(3, Math.round(m.n / max * 100));
-    out += '<div class="mbar"><div class="mbar-top"><span class="mbar-name">' + esc(m.name) + '</span><span class="mbar-n">' + m.n + '</span></div>' +
+    out += '<div class="mrow"><div class="mbar-top"><span class="mbar-name">' + esc(m.name) + '</span><span class="mbar-n">' + m.n + '</span></div>' +
       '<div class="mbar-track"><div class="mbar-fill" style="width:' + pct + '%"></div></div></div>';
   });
   out += '</div>';
@@ -6095,7 +6098,9 @@ function sizeDash(){
   if (!d) return;
   var open = document.body.classList.contains('dash-open');
   /* على الشاشات العريضة التخطيط بيتوزّع بارتفاع الشاشة، فمش محتاجين سقف يدوي */
-  if (!open || innerWidth >= 1081 || innerHeight < 600){ d.style.maxHeight = ''; return; }
+  /* 1.21.8: على تخطيط الموبايل الصفحة كلها بتسكرول، وأي سقف للوحة بيخلي محتواها يطلع فوق
+     الأدوات والسجل (تراكب حقيقي على تليفونه) — فمفيش سقف خالص تحت 760 */
+  if (!open || innerWidth >= 1081 || innerHeight < 600 || innerWidth <= 760){ d.style.maxHeight = ''; return; }
   d.style.maxHeight = 'none';
   var tp = document.querySelector('.table-panel');
   if (!tp) return;
