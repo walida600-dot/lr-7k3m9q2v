@@ -2,7 +2,7 @@
    - Page loads: network first, cached copy only when offline (never a stale page while online).
    - Assets: cache first, refreshed in the background.
    - Cache name carries a version; old caches are deleted on activate. */
-var CACHE_VERSION = 'v1';
+var CACHE_VERSION = 'v2';
 var CACHE = 'lr-' + CACHE_VERSION;
 var SCOPE = self.registration.scope;
 var INDEX = new URL('index.html', SCOPE).href;

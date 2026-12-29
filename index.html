@@ -230,7 +230,7 @@ tr.closed .state .lab{color:var(--ok);font-weight:600}
 .imp-list li{margin:2px 0}
 
 /* toast */
-.toast{position:fixed;inset-inline-start:50%;transform:translateX(-50%);bottom:22px;z-index:80;background:#123a4d;color:#fff;
+.toast{position:fixed;left:50%;right:auto;transform:translateX(-50%);bottom:22px;z-index:80;background:#123a4d;color:#fff;
   padding:10px 18px;border-radius:9px;font-size:13.5px;box-shadow:0 10px 30px rgba(10,25,35,.3);opacity:0;pointer-events:none;
   transition:opacity .2s,transform .2s;max-width:90vw}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(-4px)}
@@ -583,6 +583,9 @@ body.dash-collapsed #dash{display:none}
     font-weight:600;box-shadow:0 6px 18px rgba(10,25,35,.18);cursor:pointer}
   .jump-list svg{flex:0 0 auto}
   body.filters-open .jump-list{display:none}
+  /* 1.22.0: الشريط السفلي وزر السجل ما يغطوش أي نافذة مفتوحة */
+  body.modal-open .mbar{display:none}
+  body.modal-open .jump-list{display:none}
   .overlay{padding:0}
   .modal{max-width:100%;border-radius:14px 14px 0 0;margin-top:auto;max-height:94vh}
   .modal-body{padding:14px}
@@ -597,6 +600,35 @@ body.dash-collapsed #dash{display:none}
 .card-rec .cr-meta b{color:#3a4f5d;font-weight:600}
 .card-rec .cr-act{display:flex;gap:8px;margin-top:8px}
 .card-rec .cr-act .btn{padding:6px 10px;font-size:12px}
+
+/* ===== 1.22.0: الشغل الجديد ===== */
+.nw-badge{display:inline-block;margin-inline-start:6px;background:#eef6fb;color:#123a4d;border:1px solid #b9d0dc;
+  border-radius:999px;font-size:10.5px;font-weight:700;padding:1px 7px;vertical-align:middle;white-space:nowrap}
+#btnNewWork{white-space:nowrap}
+#nwCount{display:inline-block;margin-inline-start:6px;background:#123a4d;color:#fff;border-radius:999px;
+  font-size:10.5px;font-weight:700;padding:1px 7px;vertical-align:middle}
+.nw-add{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;border:1px solid var(--line);border-radius:9px;
+  padding:10px;background:#f7fafb;margin-bottom:12px}
+.nw-add .fld{flex:1 1 200px;margin:0}
+.nw-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.nw-all{display:inline-flex;gap:6px;align-items:center;font-size:12.5px;color:var(--ink2);cursor:pointer}
+.nw-all input{width:16px;height:16px;accent-color:var(--brand2)}
+.nw-row{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:9px;
+  padding:8px 10px;margin-bottom:6px;background:#fff}
+.nw-row input[type=checkbox]{width:17px;height:17px;margin-top:3px;accent-color:var(--brand2);flex:0 0 auto}
+.nw-main{flex:1 1 auto;min-width:0}
+.nw-sub{font-size:13.5px;color:var(--ink);line-height:1.55;word-break:break-word}
+.nw-meta{font-size:11.5px;color:var(--muted);margin-top:2px}
+.nw-del{flex:0 0 auto}
+#nwListWrap{max-height:52vh;overflow:auto;scrollbar-gutter:stable}
+@media (max-width:760px){
+  .nw-add{flex-direction:column;align-items:stretch}
+  .nw-add .fld{flex:1 1 auto}
+  #nwListWrap{max-height:none}
+  .nw-tools .btn{flex:1 1 100%;justify-content:center}
+  #nwOverlay{padding:0}
+  #nwOverlay .modal{max-height:100%;height:100%;border-radius:0;margin:0}
+}
 
 /* ===== 1.21.3: سكرول عادي للصفحة — العنوان واللوحة والأدوات والسجل بيتحركوا مع بعض ===== */
 @media (min-width:1081px){
@@ -707,6 +739,7 @@ body.dash-collapsed #dash{display:none}
         <input id="q" type="search" placeholder="بحث فوري في كل الحقول: الموضوع، الجهة، العضو، رقم العمل، رقم الملف، الملاحظات…" autocomplete="off" aria-label="بحث فوري">
       </div>
       <button class="btn primary" id="btnAdd" type="button">+ موضوع جديد</button>
+      <button class="btn" id="btnNewWork" type="button" title="تسجيل شغل جديد لسه ما اتوزعش">الشغل الجديد<span id="nwCount" hidden></span></button>
     </div>
 
     <div class="tb-row tb-row-2">
@@ -1170,6 +1203,32 @@ body.dash-collapsed #dash{display:none}
 </div>
 
 <!-- committees -->
+<div class="overlay" id="nwOverlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="nwTitle">
+    <div class="modal-head"><h2 id="nwTitle">الشغل الجديد</h2>
+      <button class="icon-btn" type="button" id="btnNwClose" aria-label="إغلاق">✕</button></div>
+    <div class="modal-body">
+      <p class="hint" style="margin:0 0 10px">الشغل الجديد بيتسجل بالموضوع بس (والجهة لو حبيت) — من غير رقم ولا تاريخ إحالة ولا عضو، لأنه لسه ما اتوزعش. بعد ما يتوزع، سجّله في «+ موضوع جديد» وامسحه من هنا.</p>
+      <div class="nw-add">
+        <label class="fld"><span>الموضوع</span><input id="nw-subject" type="text" autocomplete="off" placeholder="موضوع الشغل الجديد" aria-label="موضوع الشغل الجديد"></label>
+        <label class="fld"><span>الجهة (اختياري)</span><input id="nw-entity" type="text" autocomplete="off" aria-label="الجهة"></label>
+        <button class="btn primary" type="button" id="nwAdd">إضافة</button>
+      </div>
+      <div id="nwListWrap">
+        <div class="nw-tools">
+          <label class="nw-all"><input type="checkbox" id="nwAll"> تحديد الكل</label>
+          <span id="nwSelCount" class="hint"></span>
+          <span style="flex:1 1 auto"></span>
+          <button class="btn danger-ghost" type="button" id="nwDelete" disabled>مسح المحدد</button>
+        </div>
+        <div id="nwList"></div>
+        <div id="nwEmpty" class="hint" hidden style="padding:12px">مفيش شغل جديد مسجل دلوقتي.</div>
+      </div>
+    </div>
+    <div class="modal-foot"><button class="btn primary" type="button" id="nwDone">تم</button></div>
+  </div>
+</div>
+
 <div class="overlay" id="cmOverlay" hidden>
   <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="cmTitle">
     <div class="modal-head"><h2 id="cmTitle">بيانات اللجان</h2>
@@ -1550,7 +1609,7 @@ body.dash-collapsed #dash{display:none}
    ============================================================ */
 
 var STORE_KEY = 'legalAffairsRegistry.v2';
-var APP_VERSION = '1.21.9';
+var APP_VERSION = '1.22.0';
 var HEADERS = ['رقم الحصر','تاريخ الإحالة','الجهة الوارد منها الخطاب','الموضوع','نوع العمل','رقم العمل','اسم العضو','رقم الملف','رقم الحافظة','ملاحظات'];
 var CANON_TYPES = ['تحقيق','اعمال اخرى','قضايا','قضايا (طعون)','قضايا (جنوب سيناء)','تظلم','فتوى','عقود'];
 var TYPE_FIX = { 'فتوي':'فتوى' };
@@ -1757,6 +1816,7 @@ async function persistNow(){
     await idbPut('meta', { k:'types', v: db.types || [] });
     await idbPut('meta', { k:'folders', v: db.folders || [] });
     await idbPut('meta', { k:'committees', v: db.committees || [] });
+    await idbPut('meta', { k:'newWork', v: newWorkList() });
     if (db.users.length) await idbBulk('users', db.users);
     var uKeys = await idbKeys('users');
     var uHave = {};
@@ -1819,6 +1879,7 @@ async function loadStore(){
   var typs = await idbGet('meta','types');
   var flds = await idbGet('meta','folders');
   var cmt = await idbGet('meta','committees');
+  var nwk = await idbGet('meta','newWork');
   logs.sort(function(a,b){ return String(b.ts||'').localeCompare(String(a.ts||'')); });
   db.settings = Object.assign({}, DEFAULT_SETTINGS, (set && set.v) || {});
   db.records = recs.map(cleanRecord);
@@ -1828,6 +1889,7 @@ async function loadStore(){
   db.session = (ses && ses.v) || null;
   if (mem && Array.isArray(mem.v)) db.members = mem.v;
   if (cmt && Array.isArray(cmt.v)) db.committees = cmt.v.map(cleanCommittee);
+  db.newWork = (nwk && Array.isArray(nwk.v)) ? nwk.v.map(cleanNewWork) : [];
   if (typs && Array.isArray(typs.v)) db.types = typs.v;
   if (flds && Array.isArray(flds.v)) db.folders = flds.v;
 
@@ -2257,7 +2319,7 @@ function cmp(a,b){
 }
 
 /* ---------- الرسم ---------- */
-function renderAll(){ renderCounters(); renderTable(); renderSelects(); updateTrashBadge(); }
+function renderAll(){ renderCounters(); renderTable(); renderSelects(); updateTrashBadge(); nwRenderCount(); }
 
 function renderCounters(){
   var rows = getFiltered();
@@ -2570,20 +2632,23 @@ function filterSignature(){
 function renderTable(){
   __lastFilterSig = filterSignature();
   var rows = getFiltered();
-  var size = ui.pageSize > 0 ? ui.pageSize : rows.length || 1;
-  var pages = Math.max(1, Math.ceil(rows.length / size));
+  /* 1.22.0: الشغل الجديد بيظهر في نفس نتيجة البحث، وفوق النتائج */
+  var nw = getNewWorkMatches();
+  var list = nw.length ? nw.map(function(w){ return { __nw: true, w: w }; }).concat(rows) : rows;
+  var size = ui.pageSize > 0 ? ui.pageSize : list.length || 1;
+  var pages = Math.max(1, Math.ceil(list.length / size));
   if (ui.page > pages) ui.page = pages;
   if (ui.page < 1) ui.page = 1;
   var start = (ui.page - 1) * size;
-  var slice = ui.pageSize > 0 ? rows.slice(start, start + size) : rows;
+  var slice = ui.pageSize > 0 ? list.slice(start, start + size) : list;
 
-  $('#tbody').innerHTML = slice.map(rowHtml).join('');
+  $('#tbody').innerHTML = slice.map(function(it){ return it.__nw ? nwRowHtml(it.w) : rowHtml(it); }).join('');
   var cardsBox = document.getElementById('cardsWrap');
   if (cardsBox){
     var mobile = window.matchMedia('(max-width:760px)').matches;
     if (mobile){
       cardsBox.hidden = false;
-      cardsBox.innerHTML = slice.length ? slice.map(cardHtml).join('') : '<div class="hint" style="padding:14px">لا توجد نتائج مطابقة.</div>';
+      cardsBox.innerHTML = slice.length ? slice.map(function(it){ return it.__nw ? nwCardHtml(it.w) : cardHtml(it); }).join('') : '<div class="hint" style="padding:14px">لا توجد نتائج مطابقة.</div>';
     } else {
       cardsBox.hidden = true;
       cardsBox.innerHTML = '';
@@ -2591,9 +2656,9 @@ function renderTable(){
   }
   var noRecords = db.records.length === 0;
   $('#emptyAll').hidden = !noRecords;
-  $('#empty').hidden = noRecords || rows.length > 0;
-  $('#tbl').style.display = (rows.length && !noRecords) ? '' : 'none';
-  $('#pager').hidden = !rows.length || noRecords;
+  $('#empty').hidden = noRecords || list.length > 0;
+  $('#tbl').style.display = (list.length && !noRecords) ? '' : 'none';
+  $('#pager').hidden = !list.length || noRecords;
 
   $$('th[data-sort]').forEach(function(th){
     var arrow = th.querySelector('.arrow');
@@ -2603,9 +2668,11 @@ function renderTable(){
   var hasSample = db.records.some(function(r){ return r.sample; });
   $('#sampleBar').hidden = !hasSample;
 
-  var from = rows.length ? start + 1 : 0;
-  var to = Math.min(start + size, rows.length);
-  $('#footInfo').textContent = 'المعروض: ' + from + '–' + to + ' من ' + rows.length + (rows.length === db.records.length ? '' : (' (إجمالي السجل ' + db.records.length + ')'));
+  var from = list.length ? start + 1 : 0;
+  var to = Math.min(start + size, list.length);
+  $('#footInfo').textContent = 'المعروض: ' + from + '–' + to + ' من ' + list.length +
+    (nw.length ? (' (منهم ' + nw.length + ' شغل جديد • إجمالي السجل ' + db.records.length + ')')
+               : (list.length === db.records.length ? '' : (' (إجمالي السجل ' + db.records.length + ')')));
   $('#pgInfo').textContent = 'صفحة ' + ui.page + ' من ' + pages;
   $('#pgFirst').disabled = ui.page <= 1;
   $('#pgPrev').disabled = ui.page <= 1;
@@ -2905,7 +2972,7 @@ async function exportBackup(){
     } catch(e){}
   }
   var payload = { app:'legal-affairs-registry', version:3, exported_at:new Date().toISOString(),
-    settings: db.settings, records: db.records, users: db.users, log: db.log, members: db.members, types: db.types, folders: db.folders, committees: db.committees, files: files };
+    settings: db.settings, records: db.records, users: db.users, log: db.log, members: db.members, types: db.types, folders: db.folders, committees: db.committees, newWork: newWorkList(), files: files };
   var text = JSON.stringify(payload);
   download('legal-affairs-backup-' + todayISO() + '.json', text, 'application/json');
   logEvent('export', '', 'نسخة احتياطية كاملة (' + db.records.length + ' موضوع، ' + embedded + ' مستند داخل الملف' +
@@ -3539,6 +3606,7 @@ async function doRestore(data){
   if (Array.isArray(data.types)) db.types = data.types;
   if (Array.isArray(data.folders)) db.folders = data.folders;
   if (Array.isArray(data.committees)) db.committees = data.committees.map(cleanCommittee);
+  db.newWork = Array.isArray(data.newWork) ? data.newWork.map(cleanNewWork) : [];
   if (!currentUser()){ db.session = null; }
   save(); applySettings();
   if (!currentUser()){ showAuth(); toast('تم الاستيراد. سجّل الدخول بحساب من النسخة المستعادة.'); return; }
@@ -3793,6 +3861,152 @@ function askConfirm(title, text, cb){
   setTimeout(function(){ $('#btnConfirmNo').focus(); }, 30);
 }
 function closeConfirm(){ $('#confirmOverlay').hidden = true; confirmCb = null; }
+
+/* ===== 1.22.0: الشغل الجديد — تسجيل مبسّط قبل التوزيع ===== */
+var nwSel = {};
+function newWorkList(){
+  if (!Array.isArray(db.newWork)) db.newWork = [];
+  return db.newWork;
+}
+function cleanNewWork(w){
+  w = w || {};
+  return { id: w.id || uid(), subject: String(w.subject || '').trim(), entity: String(w.entity || '').trim(),
+           at: w.at || Date.now(), by: w.by || '' };
+}
+function nwWhen(ts){
+  var d = new Date(ts || Date.now());
+  if (isNaN(d.getTime())) return '';
+  var p2 = function(n){ return (n < 10 ? '0' : '') + n; };
+  return p2(d.getDate()) + '/' + p2(d.getMonth() + 1) + '/' + d.getFullYear() + ' — ' + p2(d.getHours()) + ':' + p2(d.getMinutes());
+}
+function nwRenderCount(){
+  var n = newWorkList().length;
+  var b = document.getElementById('nwCount');
+  if (b){ b.textContent = n ? String(n) : ''; b.hidden = !n; }
+  var btn = document.getElementById('btnNewWork');
+  if (btn) btn.title = n ? ('فيه ' + n + ' موضوع شغل جديد لسه ما اتوزعش') : 'تسجيل شغل جديد لسه ما اتوزعش';
+}
+function getNewWorkMatches(){
+  var all = newWorkList();
+  if (!all.length) return [];
+  var q = norm(ui.q);
+  if (!q && !ui.entity) return [];
+  var out = [];
+  for (var i = 0; i < all.length; i++){
+    var w = all[i];
+    if (ui.entity && !entityMatch({ entity: w.entity }, ui.entity)) continue;
+    if (q){
+      var h = norm(String(w.subject || '') + ' ' + String(w.entity || ''));
+      var parts = q.split(' '), okAll = true;
+      for (var k = 0; k < parts.length; k++){ if (parts[k] && h.indexOf(parts[k]) === -1){ okAll = false; break; } }
+      if (!okAll) continue;
+    }
+    out.push(w);
+  }
+  return out;
+}
+function nwBadge(){ return '<span class="nw-badge">شغل جديد</span>'; }
+function nwDash(){ return '<span style="color:#b9c4cb">—</span>'; }
+function nwRowHtml(w){
+  return '<tr class="nwrow" data-nwid="' + esc(w.id) + '">' +
+    '<td class="selcol"></td>' +
+    '<td class="num">' + nwDash() + '</td>' +
+    '<td class="date">' + nwDash() + '</td>' +
+    '<td>' + clampCell(w.entity) + '</td>' +
+    '<td>' + clampCell(w.subject, 'clamp3') + nwBadge() + '</td>' +
+    '<td>' + nwDash() + '</td>' +
+    '<td class="num">' + nwDash() + '</td>' +
+    '<td>' + nwDash() + '</td>' +
+    '<td class="num">' + nwDash() + '</td>' +
+    '<td>' + nwDash() + '</td>' +
+    '<td>' + nwDash() + '</td>' +
+    '<td>' + nwDash() + '</td>' +
+    '<td><span class="hint">' + esc(nwWhen(w.at)) + '</span></td>' +
+    '<td>' + nwBadge() + '</td>' +
+    '<td></td>' +
+  '</tr>';
+}
+function nwCardHtml(w){
+  return '<div class="card-rec" data-nwcard="' + esc(w.id) + '">' +
+    '<div class="cr-top"><span class="nw-badge">شغل جديد</span><span class="hint">' + esc(nwWhen(w.at)) + '</span></div>' +
+    '<div class="cr-sub">' + esc(String(w.subject || '').slice(0, 200)) + '</div>' +
+    '<div class="cr-meta">' +
+      (w.entity ? '<span><b>الجهة:</b> ' + esc(w.entity) + '</span>' : '<span>لسه ما اتوزعش على عضو</span>') +
+    '</div></div>';
+}
+function nwSelectedIds(){
+  var all = newWorkList(), ids = [];
+  for (var i = 0; i < all.length; i++){ if (nwSel[all[i].id]) ids.push(all[i].id); }
+  return ids;
+}
+function nwUpdateSel(){
+  var ids = nwSelectedIds(), n = ids.length, total = newWorkList().length;
+  var c = document.getElementById('nwSelCount');
+  if (c) c.textContent = n ? ('محدد: ' + n + ' من ' + total) : '';
+  var del = document.getElementById('nwDelete');
+  if (del){ del.disabled = !n; del.textContent = n ? ('مسح المحدد (' + n + ')') : 'مسح المحدد'; }
+  var all = document.getElementById('nwAll');
+  if (all){ all.checked = total > 0 && n === total; all.disabled = total === 0; }
+}
+function nwRender(){
+  var list = newWorkList();
+  var box = document.getElementById('nwList');
+  var empty = document.getElementById('nwEmpty');
+  if (!box) return;
+  var have = {};
+  list.forEach(function(w){ have[w.id] = 1; });
+  Object.keys(nwSel).forEach(function(k){ if (!have[k]) delete nwSel[k]; });
+  if (!list.length){
+    box.innerHTML = '';
+    if (empty) empty.hidden = false;
+  } else {
+    if (empty) empty.hidden = true;
+    box.innerHTML = list.map(function(w){
+      return '<div class="nw-row">' +
+        '<input type="checkbox" data-nwsel="' + esc(w.id) + '"' + (nwSel[w.id] ? ' checked' : '') + ' aria-label="تحديد">' +
+        '<div class="nw-main"><div class="nw-sub">' + esc(w.subject) + '</div>' +
+        '<div class="nw-meta">' + (w.entity ? ('الجهة: ' + esc(w.entity) + ' • ') : '') + 'أُضيف: ' + esc(nwWhen(w.at)) +
+        (w.by ? (' • ' + esc(w.by)) : '') + '</div></div>' +
+        '<button class="icon-btn del nw-del" type="button" data-nwdel="' + esc(w.id) + '" title="حذف" aria-label="حذف">' +
+        '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M19 6l-1 14H6L5 6"></path></svg></button>' +
+      '</div>';
+    }).join('');
+  }
+  nwUpdateSel();
+}
+function openNewWork(){
+  nwRender();
+  var ov = document.getElementById('nwOverlay');
+  if (ov) ov.hidden = false;
+  var f = document.getElementById('nw-subject');
+  if (f) setTimeout(function(){ f.focus(); }, 40);
+}
+function closeNewWork(){
+  var ov = document.getElementById('nwOverlay');
+  if (ov) ov.hidden = true;
+}
+function nwAddItem(){
+  var sj = document.getElementById('nw-subject'), en = document.getElementById('nw-entity');
+  var subject = String(sj && sj.value || '').trim();
+  var entity = String(en && en.value || '').trim();
+  if (!subject){ toast('اكتب الموضوع الأول.'); if (sj) sj.focus(); return; }
+  var u = currentUser() || {};
+  newWorkList().push(cleanNewWork({ subject: subject, entity: entity, by: u.name || u.username || '' }));
+  save();
+  if (sj) sj.value = '';
+  if (en) en.value = '';
+  nwRender(); nwRenderCount(); renderTable();
+  toast('اتسجل في الشغل الجديد.');
+  if (sj) sj.focus();
+}
+function nwDeleteIds(ids){
+  if (!ids.length) return;
+  db.newWork = newWorkList().filter(function(w){ return ids.indexOf(w.id) === -1; });
+  ids.forEach(function(id){ delete nwSel[id]; });
+  save();
+  nwRender(); nwRenderCount(); renderTable();
+  toast('اتمسح ' + ids.length + ' من الشغل الجديد.');
+}
 
 function applySettings(){
   var dept = db.settings.dept || DEFAULT_SETTINGS.dept;
@@ -4835,6 +5049,55 @@ document.getElementById('cardsWrap').addEventListener('click', function(e){
   if (d){ openForm(d.getAttribute('data-card-edit')); return; }
 });
 document.getElementById('mAdd').addEventListener('click', function(){ openForm(null); });
+/* 1.22.0: أي نافذة مفتوحة تخفي شريط الموبايل السفلي وزر السجل */
+(function(){
+  function syncModals(){
+    var any = false;
+    var ovs = document.querySelectorAll('.overlay');
+    for (var i = 0; i < ovs.length; i++){ if (!ovs[i].hidden){ any = true; break; } }
+    document.body.classList.toggle('modal-open', any);
+  }
+  try {
+    var mo = new MutationObserver(syncModals);
+    var list = document.querySelectorAll('.overlay');
+    for (var j = 0; j < list.length; j++) mo.observe(list[j], { attributes:true, attributeFilter:['hidden'] });
+  } catch(e){}
+  syncModals();
+})();
+
+/* الشغل الجديد */
+document.getElementById('btnNewWork').addEventListener('click', openNewWork);
+document.getElementById('btnNwClose').addEventListener('click', closeNewWork);
+document.getElementById('nwDone').addEventListener('click', closeNewWork);
+document.getElementById('nwOverlay').addEventListener('click', function(e){ if (e.target === this) closeNewWork(); });
+document.getElementById('nwAdd').addEventListener('click', nwAddItem);
+document.getElementById('nw-subject').addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); nwAddItem(); } });
+document.getElementById('nwList').addEventListener('change', function(e){
+  var t = e.target;
+  if (t && t.getAttribute && t.getAttribute('data-nwsel') !== null && t.getAttribute('data-nwsel') !== undefined){
+    var id = t.getAttribute('data-nwsel');
+    if (t.checked) nwSel[id] = 1; else delete nwSel[id];
+    nwUpdateSel();
+  }
+});
+document.getElementById('nwList').addEventListener('click', function(e){
+  var d = e.target.closest('[data-nwdel]');
+  if (!d) return;
+  var id = d.getAttribute('data-nwdel');
+  var w = newWorkList().filter(function(x){ return x.id === id; })[0];
+  if (!w) return;
+  askConfirm('حذف من الشغل الجديد', 'هتمسح «' + String(w.subject || '').slice(0, 80) + '» من قائمة الشغل الجديد. السجلات القديمة مش هتتأثر.', function(){ nwDeleteIds([id]); });
+});
+document.getElementById('nwAll').addEventListener('change', function(){
+  var on = this.checked;
+  newWorkList().forEach(function(w){ if (on) nwSel[w.id] = 1; else delete nwSel[w.id]; });
+  nwRender();
+});
+document.getElementById('nwDelete').addEventListener('click', function(){
+  var ids = nwSelectedIds();
+  if (!ids.length) return;
+  askConfirm('مسح الشغل الجديد المحدد', 'هتمسح ' + ids.length + ' موضوع من قائمة الشغل الجديد. السجلات القديمة مش هتتأثر.', function(){ nwDeleteIds(ids); });
+});
 document.getElementById('mFilters').addEventListener('click', function(){ document.body.classList.toggle('filters-open'); });
 function scrollToList(){
   /* على الموبايل نروح لأول كارت في السجل نفسه، مش لأول صندوق فيه تنبيه فوقه */
